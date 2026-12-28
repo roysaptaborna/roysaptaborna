@@ -105,6 +105,8 @@ save('hero-small', (c) => svg(400, 620,
   motion));
 
 /* ---------- Project cards ---------- */
+/** Logos that already spell the project's name, and where the line of their lettering is (0 is the top, 1 the bottom). */
+const spelled = { grayy: 0.693, labs: 0.796 };
 /** A project's logo from the website, `h` tall and standing on `y`. Not every project has one. */
 const mark = (c, slug, x, y, h) => {
   const file = path.join(site, 'src/assets/marks', `${slug}.svg`);
@@ -124,13 +126,13 @@ for (const p of projects) {
   if (!about[p.slug]) throw new Error(`Write a line for ${p.name} in tools/pictures.mjs`);
   save(p.slug, (c) => {
     const W = 420, H = 172, x = 26;
-    const logo = p.parent ? mark(c, p.slug, x, 57, 28) : mark(c, p.slug, x, 55, 24);
-    const pillX = x + logo.width + width('name', p.name, 30) + 14, label = width('mono', p.status, 11.5);
+    const full = spelled[p.slug], logo = full ? mark(c, p.slug, x, 53 + 33 * (1 - full), 33) : mark(c, p.slug, x, 57, 28);
+    const pillX = x + logo.width + (full ? 3 : width('name', p.name, 30) + 14), label = width('mono', p.status, 11.5);
     const link = p.url.replace(/^https:\/\/(github\.com\/)?/, ''), linkW = width('sans', link, 14.5);
     return svg(W, H,
       sheet(c, W, H)
       + logo.body
-      + line(c, 'name', p.name, x + logo.width, 53, 30, 'text')
+      + (full ? '' : line(c, 'name', p.name, x + logo.width, 53, 30, 'text'))
       + `<rect x="${pillX.toFixed(1)}" y="32" width="${(label + 16).toFixed(1)}" height="23" rx="5" fill="${c[`${tone[p.status]}-soft`]}"/>`
       + line(c, 'mono', p.status, pillX + 8, 47.5, 11.5, tone[p.status])
       + wrap('sans', about[p.slug], 15, W - 2 * x).map((l, i) => line(c, 'sans', l, x, 86 + i * 23, 15, 'text-2')).join('')
