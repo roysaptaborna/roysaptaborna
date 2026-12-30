@@ -39,12 +39,12 @@ const nodes = {
   writing: [140, 104, 'page', 'writing'], ai: [226, 76, 'tag', '#ai'], building: [196, 150, 'tag', '#building'],
   summarisation: [272, 142, 'essay'], corner: [262, 206, 'essay'], decisions: [212, 214, 'essay'],
   home: [44, 154, 'page', 'home'], projects: [62, 232, 'page', 'projects'], grayy: [150, 250, 'project', 'Grayy'],
-  labs: [104, 304, 'project', 'Grayy Labs'], prowl: [30, 324, 'project', 'Prowl'], pawse: [186, 330, 'project', 'Pawse'],
+  labs: [102, 312, 'project', 'Grayy Labs'],
 };
 const edges = [
   ['home', 'writing'], ['home', 'projects'], ['writing', 'strategy'], ['writing', 'design'], ['writing', 'ai'], ['writing', 'building'],
   ['strategy', 'prototyping'], ['ai', 'summarisation'], ['building', 'corner'], ['building', 'decisions'], ['decisions', 'corner'],
-  ['summarisation', 'grayy'], ['decisions', 'grayy'], ['projects', 'grayy'], ['projects', 'labs'], ['labs', 'prowl'], ['labs', 'pawse'],
+  ['summarisation', 'grayy'], ['decisions', 'grayy'], ['projects', 'grayy'], ['projects', 'labs'],
 ];
 const graph = (c, dx, dy, k, label) => {
   const at = (id) => [dx + nodes[id][0] * k, dy + nodes[id][1] * k];
@@ -104,42 +104,50 @@ save('hero-small', (c) => svg(400, 620,
   + `<g class="hd" transform="rotate(-2 300 560)">${line(c, 'hand', 'a map of my website', 224, 552, 22, 'hand-red')}</g>`,
   motion));
 
-/* ---------- Project cards ---------- */
-/** Logos that already spell the project's name, and where the line of their lettering is (0 is the top, 1 the bottom). */
-const spelled = { grayy: 0.693, labs: 0.796 };
-/** A project's logo from the website, `h` tall and standing on `y`. Not every project has one. */
+/* ---------- Project cards: a wide one, and a small one for phones ---------- */
+/** Where the line of the lettering is in each project's logo (0 is the top, 1 the bottom). */
+const lettering = { grayy: 0.693, labs: 0.796 };
+/** A logo from the website, `h` tall and standing on `y`. */
 const mark = (c, slug, x, y, h) => {
-  const file = path.join(site, 'src/assets/marks', `${slug}.svg`);
-  if (!fs.existsSync(file)) return { body: '', width: 0 };
-  const [, box, body] = fs.readFileSync(file, 'utf8').match(/viewBox="([^"]+)">(.*)<\/svg>/s);
+  const [, box, body] = fs.readFileSync(path.join(site, 'src/assets/marks', `${slug}.svg`), 'utf8').match(/viewBox="([^"]+)">(.*)<\/svg>/s);
   const [bx, by, bw, bh] = box.split(' ').map(Number), k = h / bh;
-  return { body: `<g color="${c.text}" transform="translate(${x} ${y - h}) scale(${k.toFixed(5)}) translate(${-bx} ${-by})">${body}</g>`, width: bw * k + 11 };
+  return { body: `<g color="${c.text}" transform="translate(${x} ${+(y - h).toFixed(2)}) scale(${k.toFixed(5)}) translate(${-bx} ${-by})">${body}</g>`, width: bw * k };
 };
 const about = {
   grayy: 'An AI-native reading platform that makes complex subjects easier to explore and understand.',
-  labs: 'Open source tools for people building with AI. Prowl and Pawse both began inside Grayy.',
-  prowl: 'A product manager for your coding agent. It asks first whether something is worth building.',
-  pawse: 'A guard for AI chats. It pauses the bot and shows real help when somebody may be in danger.',
+  labs: 'Open source tools for people building with AI, with no accounts and no telemetry.',
 };
 const tone = { Beta: 'info', Live: 'ok', Experimental: 'plum', Prototype: 'plum' };
+/** The logo and status, with the lettering on the line `y`. */
+const head = (c, p, x, y, h) => {
+  const logo = mark(c, p.slug, x, y + h * (1 - lettering[p.slug]), h), pill = x + logo.width + 14;
+  return logo.body
+    + `<rect x="${pill.toFixed(1)}" y="${y - 21}" width="${(width('mono', p.status, 11.5) + 16).toFixed(1)}" height="23" rx="5" fill="${c[`${tone[p.status]}-soft`]}"/>`
+    + line(c, 'mono', p.status, pill + 8, y - 5.5, 11.5, tone[p.status]);
+};
+const address = (p) => p.url.replace('https://', '');
+const link = (c, p, x, y, size) =>
+  line(c, 'sans', address(p), x, y, size, 'accent')
+  + `<path transform="translate(${(x + width('sans', address(p), size) + 7).toFixed(1)} ${y - 10})" d="M0 9L9 0M2 0H9V7" fill="none" stroke="${c.accent}" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>`;
 for (const p of projects) {
-  if (!about[p.slug]) throw new Error(`Write a line for ${p.name} in tools/pictures.mjs`);
-  save(p.slug, (c) => {
-    const W = 420, H = 172, x = 26;
-    const full = spelled[p.slug], logo = full ? mark(c, p.slug, x, 53 + 33 * (1 - full), 33) : mark(c, p.slug, x, 57, 28);
-    const pillX = x + logo.width + (full ? 3 : width('name', p.name, 30) + 14), label = width('mono', p.status, 11.5);
-    const link = p.url.replace(/^https:\/\/(github\.com\/)?/, ''), linkW = width('sans', link, 14.5);
-    return svg(W, H,
-      sheet(c, W, H)
-      + logo.body
-      + (full ? '' : line(c, 'name', p.name, x + logo.width, 53, 30, 'text'))
-      + `<rect x="${pillX.toFixed(1)}" y="32" width="${(label + 16).toFixed(1)}" height="23" rx="5" fill="${c[`${tone[p.status]}-soft`]}"/>`
-      + line(c, 'mono', p.status, pillX + 8, 47.5, 11.5, tone[p.status])
-      + wrap('sans', about[p.slug], 15, W - 2 * x).map((l, i) => line(c, 'sans', l, x, 86 + i * 23, 15, 'text-2')).join('')
-      + line(c, 'sans', link, x, 147, 14.5, 'accent')
-      + `<path transform="translate(${(x + linkW + 7).toFixed(1)} 137)" d="M0 9L9 0M2 0H9V7" fill="none" stroke="${c.accent}" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>`);
-  });
+  if (!about[p.slug] || !lettering[p.slug]) throw new Error(`Add ${p.name} to tools/pictures.mjs`);
+  save(`${p.slug}-wide`, (c) => svg(846, 122,
+    sheet(c, 846, 122)
+    + head(c, p, 30, 56, 36)
+    + link(c, p, 846 - 30 - 16 - width('sans', address(p), 15.5), 56, 15.5)
+    + line(c, 'sans', about[p.slug], 30, 94, 16, 'text-2')));
+  save(`${p.slug}-small`, (c) => svg(420, 172,
+    sheet(c, 420, 172)
+    + head(c, p, 26, 53, 33)
+    + wrap('sans', about[p.slug], 15, 420 - 52).map((l, i) => line(c, 'sans', l, 26, 86 + i * 23, 15, 'text-2')).join('')
+    + link(c, p, 26, 147, 14.5)));
 }
+
+/* ---------- The marks of the tools in Grayy Labs, for the start of their paragraphs ---------- */
+for (const t of projects.flatMap((p) => p.tools ?? [])) save(`${t.slug}-mark`, (c) => {
+  const m = mark(c, t.slug, 0, 25, 24);
+  return svg(Math.ceil(m.width) + 6, 26, m.body);
+});
 
 /* ---------- Headings and the handwritten link ---------- */
 for (const h of ['Projects', 'Writing']) save(h.toLowerCase(), (c) => svg(Math.ceil(width('name', h, 30)) + 4, 40, line(c, 'name', h, 1, 29, 30, 'text')));
