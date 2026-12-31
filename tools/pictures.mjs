@@ -35,7 +35,7 @@ const save = (name, draw) => { for (const [theme, c] of Object.entries(themes)) 
 
 /* ---------- The graph: a corner of roysaptaborna.com/graph, with its real connections ---------- */
 const nodes = {
-  prototyping: [38, 22, 'upcoming'], strategy: [84, 58, 'tag', '#strategy'], design: [164, 26, 'tag', '#design'],
+  prototyping: [38, 22, 'essay'], strategy: [84, 58, 'tag', '#strategy'], design: [164, 26, 'tag', '#design'],
   writing: [140, 104, 'page', 'writing'], ai: [226, 76, 'tag', '#ai'], building: [196, 150, 'tag', '#building'],
   summarisation: [272, 142, 'essay'], corner: [262, 206, 'essay'], decisions: [212, 214, 'essay'],
   home: [44, 154, 'page', 'home'], projects: [62, 232, 'page', 'projects'], grayy: [150, 250, 'project', 'Grayy'],

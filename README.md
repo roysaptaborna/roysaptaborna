@@ -45,6 +45,9 @@ If you're a recruiter, [this page is for you](https://roysaptaborna.com/recruite
 
 <h2><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/roysaptaborna/roysaptaborna/main/assets/writing-dark.svg"><img src="https://raw.githubusercontent.com/roysaptaborna/roysaptaborna/main/assets/writing-light.svg" alt="Writing"></picture></h2>
 
+**[AI Made Building Easy. It Made Saying No Harder.](https://roysaptaborna.com/writing/prototyping)** <br>
+When anyone can have a working demo by lunch, turning it down gets awkward.
+
 **[The Problem With AI Summarisation: Information Is Not Understanding](https://roysaptaborna.com/writing/ai-summarisation)** <br>
 Why finishing a book in five minutes rarely changes how you think.
 
